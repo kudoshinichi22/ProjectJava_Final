@@ -34,7 +34,7 @@ public class StarField {
 
     private void buildStarField() {
         Random rnd = new Random(12345);
-        int starCount = 800;
+        int starCount = 200;
         double radius = 7000;
         for (int i = 0; i < starCount; i++) {
             double u = rnd.nextDouble() * 2 - 1;

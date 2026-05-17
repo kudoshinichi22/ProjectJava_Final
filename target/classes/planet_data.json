@@ -1,0 +1,15 @@
+{
+  "Sun": { "radius": "696,340 km", "mass": "1.989 × 10^30 kg", "temp": "5,500 °C" },
+  "Mercury": { "radius": "2,439.7 km", "mass": "3.301 × 10^23 kg", "temp": "167 °C" },
+  "Venus": { "radius": "6,051.8 km", "mass": "4.867 × 10^24 kg", "temp": "464 °C" },
+  "Earth": { "radius": "6,371 km", "mass": "5.972 × 10^24 kg", "temp": "15 °C" },
+  "Moon": { "radius": "1,737.4 km", "mass": "7.342 × 10^22 kg", "temp": "-53 °C" },
+  "Mars": { "radius": "3,389.5 km", "mass": "6.39 × 10^23 kg", "temp": "-65 °C" },
+  "Jupiter": { "radius": "69,911 km", "mass": "1.898 × 10^27 kg", "temp": "-110 °C" },
+  "Saturn": { "radius": "58,232 km", "mass": "5.683 × 10^26 kg", "temp": "-140 °C" },
+  "Uranus": { "radius": "25,362 km", "mass": "8.681 × 10^25 kg", "temp": "-195 °C" },
+  "Neptune": { "radius": "24,622 km", "mass": "1.024 × 10^26 kg", "temp": "-200 °C" },
+  "ISS": { "radius": "Cao độ: 408 km", "mass": "419,725 kg", "temp": "Hoạt động: 100%" },
+  "Hubble": { "radius": "Cao độ: 540 km", "mass": "11,110 kg", "temp": "Nghiên cứu: 100%" },
+  "Tiangong": { "radius": "Cao độ: 390 km", "mass": "100,000 kg", "temp": "Hoạt động: 100%" }
+}

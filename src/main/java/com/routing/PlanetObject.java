@@ -4,107 +4,100 @@ import javafx.scene.Group;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.PhongMaterial;
+import javafx.scene.shape.Circle;
 import javafx.scene.shape.Cylinder;
 import javafx.scene.shape.Sphere;
 import javafx.scene.transform.Rotate;
-import java.util.LinkedList;
 
 public class PlanetObject {
     public String name;
-    public Group group = new Group(); 
-    public Group orbitTrail = new Group(); 
+    public Group group = new Group();
+    public Circle orbitLine;
     public Sphere sphere;
-    private LinkedList<Sphere> trailNodes = new LinkedList<>(); 
-    public double orbitRadius, orbitSpeed, rotationSpeed, currentAngle = 0;
 
-    public PlanetObject(String name, double radius, double orbitRadius, double rotationSpeed, double orbitSpeed, String imgPath, boolean hasRings) {
+    public double orbitRadius, orbitSpeed;
+    public double currentAngle = Math.random() * 360;
+    public double selfRotationSpeed; 
+
+    public double realRadius;
+    public double mass;
+    public String temperature = "Đang cập nhật";
+    public double latitude = 0.0;
+    public double longitude = 0.0;
+    public double rotationSpeed = 0.0; 
+
+    // Đổi tham số thứ 4 thành selfRotationSpeed
+    public PlanetObject(String name, double radius, double orbitRadius, double selfRotationSpeed, double orbitSpeed,
+            String imgPath, boolean hasRings, double realRadius, double mass) {
         this.name = name;
         this.orbitRadius = orbitRadius;
-        this.orbitSpeed = orbitSpeed; 
-        this.rotationSpeed = rotationSpeed;
+        this.orbitSpeed = orbitSpeed;
+        
+        // Gán tốc độ 3D (0.05) vào đúng biến của nó
+        this.selfRotationSpeed = selfRotationSpeed; 
+        
+        this.realRadius = realRadius;
+        this.mass = mass;
         
         this.sphere = new Sphere(radius);
         PhongMaterial material = new PhongMaterial();
-        try { 
-            material.setDiffuseMap(new Image(getClass().getResource(imgPath).toExternalForm())); 
-        } 
-        catch (Exception e) { 
-            material.setDiffuseColor(Color.GRAY); 
+        try {
+            material.setDiffuseMap(new Image(getClass().getResource(imgPath).toExternalForm()));
+        } catch (Exception e) {
+            material.setDiffuseColor(Color.GRAY);
         }
         this.sphere.setMaterial(material);
         this.sphere.setRotationAxis(Rotate.Y_AXIS);
         this.group.getChildren().add(this.sphere);
 
-        if (hasRings) {
-            createRings(name, radius); // Gọi hàm tạo vành đai riêng biệt
+        if (hasRings)
+            createRings(name, radius);
+
+        // TẠO ĐƯỜNG QUỸ ĐẠO MÀU SẮC
+        orbitLine = new Circle(orbitRadius);
+        orbitLine.setFill(Color.TRANSPARENT);
+
+        Color strokeColor = Color.WHITE;
+        switch (name) {
+            case "Sao Thủy": strokeColor = Color.GRAY; break;
+            case "Sao Kim": strokeColor = Color.ORANGE; break;
+            case "Trái Đất": strokeColor = Color.DEEPSKYBLUE; break;
+            case "Sao Hỏa": strokeColor = Color.RED; break;
+            case "Sao Mộc": strokeColor = Color.BURLYWOOD; break;
+            case "Sao Thổ": strokeColor = Color.GOLDENROD; break;
+            case "Sao Thiên Vương": strokeColor = Color.LIGHTCYAN; break;
+            case "Sao Hải Vương": strokeColor = Color.BLUE; break;
+            case "Moon": strokeColor = Color.LIGHTGRAY; break;
         }
+
+        orbitLine.setStroke(strokeColor);
+        orbitLine.setStrokeWidth(0.5); 
+        orbitLine.setRotationAxis(Rotate.X_AXIS);
+        orbitLine.setRotate(90);
     }
 
-    // =========================================================================
-    // HÀM TẠO VÀNH ĐAI NÂNG CẤP VỚI TEXTURE HÌNH ẢNH
-    // =========================================================================
     private void createRings(String planetName, double planetRadius) {
-        // Tạo một Cylinder cực mỏng (0.001) để giả lập mặt phẳng vành đai
-        Cylinder ring = new Cylinder(planetRadius * 2.3, 0.001); 
+        Cylinder ring = new Cylinder(planetRadius * 2.3, 0.001);
         PhongMaterial ringMat = new PhongMaterial();
-        
-        // Tên file ảnh khớp chính xác với bạn đã đặt: saturn_ring_alpha.png
-        String ringImgPath = "/" + planetName.toLowerCase() + "_ring_alpha.png";
-        
-        try { 
-            // Thử tải ảnh từ resources
-            Image ringImg = new Image(getClass().getResource(ringImgPath).toExternalForm());
+        try {
+            Image ringImg = new Image(getClass().getResource("/saturn_ring_alpha.png").toExternalForm());
             ringMat.setDiffuseMap(ringImg);
-            
-            // Giúp vành đai tự phát sáng nhẹ để các chi tiết vân băng hiện rõ hơn
-            ringMat.setSelfIlluminationMap(ringImg); 
-            System.out.println("Đã tải thành công vành đai cho: " + planetName);
-        } catch (Exception e) { 
-            // Nếu chưa có ảnh (như Jupiter, Uranus, Neptune), nó sẽ hiện mờ ảo để tránh lỗi đen xì
-            ringMat.setDiffuseColor(Color.rgb(200, 200, 200, 0.15)); 
+        } catch (Exception e) {
+            ringMat.setDiffuseColor(Color.rgb(200, 200, 200, 0.5));
         }
-        
         ring.setMaterial(ringMat);
         ring.setRotationAxis(Rotate.X_AXIS);
-        
-        // Cấu hình góc nghiêng đặc trưng
-        if (planetName.equalsIgnoreCase("Uranus")) {
-            ring.setRotate(90); // Sao Thiên Vương nghiêng đứng
-        } else {
-            ring.setRotate(15); // Sao Thổ và các hành tinh khác nghiêng nhẹ 15 độ
-        }
-        
+        ring.setRotate(15);
         this.group.getChildren().add(ring);
     }
 
-    public void updatePosition(double timeScale, boolean drawTrail) {
+    public void updatePosition(double timeScale, boolean isFocused) {
         currentAngle += orbitSpeed * timeScale;
         double rad = Math.toRadians(currentAngle);
-        double x = orbitRadius * Math.cos(rad);
-        double z = orbitRadius * Math.sin(rad);
+        group.setTranslateX(orbitRadius * Math.cos(rad));
+        group.setTranslateZ(orbitRadius * Math.sin(rad));
         
-        group.setTranslateX(x);
-        group.setTranslateZ(z);
-        sphere.setRotate(sphere.getRotate() + (rotationSpeed * timeScale));
-
-        if (drawTrail) {
-            Sphere dot = new Sphere(0.1); 
-            dot.setTranslateX(x); dot.setTranslateZ(z);
-            dot.setMaterial(new PhongMaterial(Color.rgb(200, 200, 255, 0.8)));
-            trailNodes.addFirst(dot);
-            orbitTrail.getChildren().add(dot);
-            if (trailNodes.size() > 80) orbitTrail.getChildren().remove(trailNodes.removeLast());
-            
-            double opacity = 0.8;
-            for (Sphere s : trailNodes) {
-                ((PhongMaterial)s.getMaterial()).setDiffuseColor(Color.rgb(200, 200, 255, Math.max(opacity, 0.0)));
-                opacity -= (0.8 / 80.0); 
-            }
-        }
-    }
-
-    public void clearTrail() {
-        orbitTrail.getChildren().clear();
-        trailNodes.clear();
+        // SỬA TẠI ĐÂY: Sử dụng biến selfRotationSpeed (0.05) thay vì rotationSpeed (1670)
+        sphere.setRotate(sphere.getRotate() + (selfRotationSpeed * timeScale));
     }
 }

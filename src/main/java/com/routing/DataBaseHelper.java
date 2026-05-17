@@ -11,8 +11,6 @@ public class DataBaseHelper {
         try {
             Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
             conn = DriverManager.getConnection(DB_URL);
-
-            System.out.println("✅ KẾT NỐI CƠ SỞ DỮ LIỆU THÀNH CÔNG BẰNG WINDOWS AUTHENTICATION!");
         } catch (ClassNotFoundException e) {
             System.out.println("❌ Lỗi: Không tìm thấy thư viện JDBC!");
             e.printStackTrace();

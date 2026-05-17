@@ -4,40 +4,17 @@ import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.scene.Group;
-import javafx.scene.effect.BlendMode;
 import javafx.scene.effect.Bloom;
-import javafx.scene.effect.GaussianBlur;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.PhongMaterial;
-import javafx.scene.paint.RadialGradient;
-import javafx.scene.paint.Stop;
-import javafx.scene.paint.CycleMethod;
 import javafx.scene.shape.Sphere;
 import javafx.util.Duration;
-
-/**
- * SunEffect — Hiệu ứng tỏa nhiệt mặt trời gồm:
- *   1. Corona Layer   — Sphere lớn hơn mặt trời, bán trong suốt, màu cam-vàng
- *   2. Pulse Layer    — Sphere nhấp nháy scale to/nhỏ (hiệu ứng hơi thở)
- *   3. Flare Layer    — Sphere cực mỏng, màu trắng-cam, Bloom effect
- *
- * CÁCH TÍCH HỢP VÀO App.java (chỉ thêm 2 dòng):
- *   SunEffect sunFX = new SunEffect(sun);           // <-- thêm dòng này (sau khi tạo sun)
- *   world3D.getChildren().addAll(sunFX.getNodes()); // <-- thêm dòng này (sau sun)
- *
- * Để bật/tắt glow khi detail view:
- *   sunFX.setDetailMode(true/false);               // <-- gọi trong AnimationTimer
- */
 public class SunEffect {
 
     private final Sphere sunRef;       // tham chiếu đến Sphere mặt trời gốc
     private final Group effectGroup = new Group();
-
-    // === Layer 1: Vầng hào quang corona (luôn hiện nhẹ) ===
     private final Sphere coronaLayer;
-    // === Layer 2: Sphere nhấp nháy (pulse) ===
     private final Sphere pulseLayer;
-    // === Layer 3: Outer flare khi detail view ===
     private final Sphere flareLayer;
 
     private Timeline pulseTimeline;
@@ -48,7 +25,6 @@ public class SunEffect {
 
         double r = sun.getRadius(); // = 90
 
-        // ── LAYER 1: Corona (luôn hiện) ──────────────────────
         coronaLayer = new Sphere(r * 1.35);
         PhongMaterial coronaMat = new PhongMaterial();
         coronaMat.setDiffuseColor(Color.rgb(255, 140, 0, 0.0));       // diffuse transparent
@@ -59,7 +35,6 @@ public class SunEffect {
         coronaLayer.setOpacity(0.55);
         coronaLayer.setCullFace(javafx.scene.shape.CullFace.NONE);
 
-        // ── LAYER 2: Pulse (nhấp nháy, luôn chạy) ────────────
         pulseLayer = new Sphere(r * 1.15);
         PhongMaterial pulseMat = new PhongMaterial();
         pulseMat.setDiffuseColor(Color.TRANSPARENT);
@@ -70,7 +45,6 @@ public class SunEffect {
         pulseLayer.setOpacity(0.4);
         pulseLayer.setCullFace(javafx.scene.shape.CullFace.NONE);
 
-        // ── LAYER 3: Outer Flare (chỉ hiện khi detail view) ──
         flareLayer = new Sphere(r * 1.85);
         PhongMaterial flareMat = new PhongMaterial();
         flareMat.setDiffuseColor(Color.TRANSPARENT);
@@ -83,17 +57,10 @@ public class SunEffect {
 
         effectGroup.getChildren().addAll(flareLayer, coronaLayer, pulseLayer);
 
-        // ── Áp dụng Bloom lên toàn bộ group ──────────────────
         Bloom bloom = new Bloom(0.25);
         effectGroup.setEffect(bloom);
-
-        // ── Bắt đầu animation nhấp nháy ──────────────────────
         startPulseAnimation();
     }
-
-    // =========================================================================
-    // PULSE ANIMATION — Scale to/nhỏ liên tục
-    // =========================================================================
     private void startPulseAnimation() {
         pulseTimeline = new Timeline(
             new KeyFrame(Duration.ZERO,
@@ -119,9 +86,6 @@ public class SunEffect {
         pulseTimeline.play();
     }
 
-    // =========================================================================
-    // DETAIL MODE — Bật/tắt hiệu ứng mạnh khi zoom vào mặt trời
-    // =========================================================================
     public void setDetailMode(boolean detail) {
         if (this.detailMode == detail) return; // không đổi thì bỏ qua
         this.detailMode = detail;
@@ -161,10 +125,6 @@ public class SunEffect {
             pulseTimeline.setRate(1.0);
         }
     }
-
-    // =========================================================================
-    // UPDATE — Gọi mỗi frame để đồng bộ vị trí với sun
-    // =========================================================================
     public void update(boolean isSunDetail) {
         // Đồng bộ vị trí với Sphere mặt trời gốc
         effectGroup.setTranslateX(sunRef.getTranslateX());
@@ -179,11 +139,6 @@ public class SunEffect {
     public javafx.scene.Node[] getNodes() {
         return new javafx.scene.Node[]{ effectGroup };
     }
-
-    // =========================================================================
-    // HELPER — Tạo gradient image (trung tâm sáng → viền trong suốt)
-    //          dùng cho SelfIlluminationMap
-    // =========================================================================
     private javafx.scene.image.WritableImage createGradientImage(
             int r, int g, int b, double centerAlpha) {
 
